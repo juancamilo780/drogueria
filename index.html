@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Droguería – Inventario</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container flex-between">
+        <h1 class="title">Droguería – Gestión de Inventario</h1>
+        <nav class="nav">
+          <button class="tab" data-tab="inventario">Inventario</button>
+          <button class="tab" data-tab="entradas">Entradas</button>
+          <button class="tab" data-tab="descargue">Descargue</button>
+          <button class="tab" data-tab="pendientes">Pendientes</button>
+          <button class="tab" data-tab="vencimientos">Próximos a vencer</button>
+          <button class="tab" data-tab="respaldo">Respaldo</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- INVENTARIO (solo ver) -->
+      <section id="inventario" class="tabpane">
+        <div class="card">
+          <div class="flex-between gap">
+            <h2 class="card-title">Inventario (solo lectura)</h2>
+            <input id="invSearch" class="input w-300" placeholder="Buscar nombre o código…" />
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Producto</th>
+                  <th>Unidad</th>
+                  <th class="right">Stock</th>
+                  <th class="right">Mín.</th>
+                  <th>Vence primero</th>
+                  <th>Lotes</th>
+                </tr>
+              </thead>
+              <tbody id="invTbody"></tbody>
+            </table>
+          </div>
+          <p class="note">Vista de solo lectura. Para cargar stock o crear productos, usa <b>Entradas</b>.</p>
+        </div>
+      </section>
+
+      <!-- ENTRADAS (crear producto y/o agregar lotes) -->
+      <section id="entradas" class="tabpane hidden">
+        <div class="card">
+          <h2 class="card-title">Registrar entrada / compra</h2>
+
+          <div class="grid">
+            <!-- Seleccionar producto existente -->
+            <div>
+              <h3 class="card-title" style="margin-top: 0">Producto existente</h3>
+              <div class="grid-1">
+                <div>
+                  <label class="label">Selecciona producto</label>
+                  <select id="entryProduct" class="input"></select>
+                </div>
+              </div>
+              <p class="note">Si el producto no existe, créalo a la derecha.</p>
+            </div>
+
+            <!-- Crear producto nuevo -->
+            <div>
+              <h3 class="card-title" style="margin-top: 0">Crear nuevo producto</h3>
+              <div class="grid-2">
+                <div>
+                  <label class="label">Código</label>
+                  <input id="newCode" class="input" placeholder="COD-001" />
+                </div>
+                <div>
+                  <label class="label">Nombre *</label>
+                  <input id="newName" class="input" placeholder="Acetaminofén 500 mg" />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label">Unidad</label>
+                  <input id="newUnit" class="input" placeholder="caja / frasco / blister" />
+                </div>
+                <div>
+                  <label class="label">Stock mínimo</label>
+                  <input id="newMinStock" type="number" min="0" class="input" placeholder="5" />
+                </div>
+                <div>
+                  <label class="label">Precio (opcional)</label>
+                  <input id="newPrice" type="number" step="0.01" min="0" class="input" placeholder="0.00" />
+                </div>
+              </div>
+              <p class="note">
+                Si diligencias “Nombre”, se creará el producto y la entrada se asociará al nuevo producto.
+              </p>
+            </div>
+          </div>
+
+          <!-- Datos del lote -->
+          <div class="grid-4 mt">
+            <div>
+              <label class="label">Lote *</label>
+              <input id="entryLot" class="input" placeholder="L-123" />
+            </div>
+            <div>
+              <label class="label">Vence *</label>
+              <input id="entryExpiry" type="date" class="input" />
+            </div>
+            <div>
+              <label class="label">Cantidad *</label>
+              <input id="entryQty" type="number" min="1" class="input" placeholder="1" />
+            </div>
+            <div>
+              <label class="label">Precio compra (opcional)</label>
+              <input id="entryPrice" type="number" step="0.01" min="0" class="input" placeholder="0.00" />
+            </div>
+          </div>
+          <div class="actions mt">
+            <button id="addEntryBtn" class="btn-primary">Agregar entrada</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DESCARGUE (ventas FEFO) -->
+      <section id="descargue" class="tabpane hidden">
+        <div class="card">
+          <h2 class="card-title">Registrar descargue / venta (FEFO)</h2>
+          <div class="grid-4">
+            <div class="col-2">
+              <label class="label">Cliente *</label>
+              <input id="saleCustomer" class="input" placeholder="Nombre del cliente" />
+            </div>
+            <div>
+              <label class="label">Fecha</label>
+              <input id="saleDate" type="date" class="input" />
+            </div>
+            <div class="col-2">
+              <label class="label">Producto *</label>
+              <select id="saleProduct" class="input"></select>
+            </div>
+            <div>
+              <label class="label">Cantidad *</label>
+              <input id="saleQty" type="number" min="1" class="input" placeholder="1" />
+            </div>
+            <div class="col-2">
+              <button id="addToCartBtn" class="btn">Añadir al carro</button>
+            </div>
+          </div>
+
+          <div class="table-wrap mt">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th class="right">Cant.</th>
+                  <th class="right">Stock disp.</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="cartTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="flex-between mt">
+            <div id="cartSummary" class="muted">0 ítems</div>
+            <div class="actions">
+              <button id="clearCartBtn" class="btn">Vaciar</button>
+              <button id="confirmSaleBtn" class="btn-primary">Confirmar descarga</button>
+            </div>
+          </div>
+          <p class="note">Si no hay stock suficiente, el saldo queda como <b>pendiente</b> del cliente.</p>
+        </div>
+      </section>
+
+      <!-- PENDIENTES -->
+      <section id="pendientes" class="tabpane hidden">
+        <div class="card">
+          <h2 class="card-title">Pendientes por entregar</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Producto</th>
+                  <th class="right">Pendiente</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="pendingTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRÓXIMOS A VENCER -->
+      <section id="vencimientos" class="tabpane hidden">
+        <div class="card">
+          <div class="flex-between gap">
+            <h2 class="card-title">Próximos a vencer (por lote)</h2>
+            <div class="flex-between gap">
+              <label class="label">Rango (días)</label>
+              <select id="expDays" class="input w-120">
+                <option value="30">30</option>
+                <option value="60">60</option>
+                <option value="90" selected>90</option>
+                <option value="180">180</option>
+              </select>
+              <label class="label"><input type="checkbox" id="onlyExpired" /> Solo vencidos</label>
+              <button id="refreshExpBtn" class="btn">Actualizar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Lote</th>
+                  <th>Vence</th>
+                  <th class="right">Días restantes</th>
+                  <th class="right">Cantidad</th>
+                </tr>
+              </thead>
+              <tbody id="expTbody"></tbody>
+            </table>
+          </div>
+          <p class="note">Ordenado por vencimiento ascendente. Rojo = vencido; ámbar = dentro del rango.</p>
+        </div>
+      </section>
+
+      <!-- RESPALDO -->
+      <section id="respaldo" class="tabpane hidden">
+        <div class="card">
+          <h2 class="card-title">Importar / Exportar</h2>
+          <div class="actions">
+            <button id="exportBtn" class="btn">Exportar JSON</button>
+            <label class="btn file"
+              >Importar JSON
+              <input id="importInput" type="file" accept="application/json" hidden />
+            </label>
+            <button id="wipeBtn" class="btn-danger">Borrar todo</button>
+          </div>
+          <p class="note">
+            Se manejan <em>productos</em> (con lotes), <em>ventas</em> y <em>pendientes</em> en LocalStorage del
+            navegador.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
